@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+.mono/
+
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
