@@ -1,0 +1,151 @@
+{
+  "browser": "157.0.8103.38",
+  "sampleRate": 48000,
+  "seed": 1009,
+  "captures": [
+    {
+      "file": "wood-playPickup.wav",
+      "profile": "wood",
+      "event": "playPickup",
+      "peak": 0.04261237010359764,
+      "rms": 0.002051113653065457,
+      "firstMs": 6,
+      "lastMs": 45.9375
+    },
+    {
+      "file": "wood-playMove.wav",
+      "profile": "wood",
+      "event": "playMove",
+      "peak": 0.12025322020053864,
+      "rms": 0.005573872513679522,
+      "firstMs": 6,
+      "lastMs": 45.979166666666664
+    },
+    {
+      "file": "wood-playCapture.wav",
+      "profile": "wood",
+      "event": "playCapture",
+      "peak": 0.29523733258247375,
+      "rms": 0.013919312483772116,
+      "firstMs": 6,
+      "lastMs": 83.97916666666667
+    },
+    {
+      "file": "wood-playCheck.wav",
+      "profile": "wood",
+      "event": "playCheck",
+      "peak": 0.6082705855369568,
+      "rms": 0.026056880931815567,
+      "firstMs": 6,
+      "lastMs": 169.79166666666666
+    },
+    {
+      "file": "wood-playForestStoneTap.wav",
+      "profile": "wood",
+      "event": "playForestStoneTap",
+      "peak": 0.14138846099376678,
+      "rms": 0.008581964173499032,
+      "firstMs": 6,
+      "lastMs": 85.97916666666667
+    },
+    {
+      "file": "wood-playChatPing.wav",
+      "profile": "wood",
+      "event": "playChatPing",
+      "peak": 0.5356774926185608,
+      "rms": 0.058390967231273676,
+      "firstMs": 6.041666666666667,
+      "lastMs": 325.9791666666667
+    },
+    {
+      "file": "wood-playWin.wav",
+      "profile": "wood",
+      "event": "playWin",
+      "peak": 0.5012485980987549,
+      "rms": 0.10503768825321569,
+      "firstMs": 6.0625,
+      "lastMs": 775.9791666666666
+    },
+    {
+      "file": "wood-playLose.wav",
+      "profile": "wood",
+      "event": "playLose",
+      "peak": 0.38916707038879395,
+      "rms": 0.08305051883217528,
+      "firstMs": 6.083333333333333,
+      "lastMs": 795.9791666666666
+    },
+    {
+      "file": "stone-playPickup.wav",
+      "profile": "stone",
+      "event": "playPickup",
+      "peak": 0.08142079412937164,
+      "rms": 0.005539545565786524,
+      "firstMs": 6,
+      "lastMs": 85.97916666666667
+    },
+    {
+      "file": "stone-playMove.wav",
+      "profile": "stone",
+      "event": "playMove",
+      "peak": 0.18435002863407135,
+      "rms": 0.012176771708805413,
+      "firstMs": 6,
+      "lastMs": 85.97916666666667
+    },
+    {
+      "file": "stone-playCapture.wav",
+      "profile": "stone",
+      "event": "playCapture",
+      "peak": 0.532960832118988,
+      "rms": 0.03389285393460658,
+      "firstMs": 6,
+      "lastMs": 130.97916666666666
+    },
+    {
+      "file": "stone-playCheck.wav",
+      "profile": "stone",
+      "event": "playCheck",
+      "peak": 0.823477566242218,
+      "rms": 0.0497159864217229,
+      "firstMs": 6,
+      "lastMs": 225.97916666666666
+    },
+    {
+      "file": "stone-playForestStoneTap.wav",
+      "profile": "stone",
+      "event": "playForestStoneTap",
+      "peak": 0.14138846099376678,
+      "rms": 0.008581964173499032,
+      "firstMs": 6,
+      "lastMs": 85.97916666666667
+    },
+    {
+      "file": "stone-playChatPing.wav",
+      "profile": "stone",
+      "event": "playChatPing",
+      "peak": 0.5356774926185608,
+      "rms": 0.058390967231273676,
+      "firstMs": 6.041666666666667,
+      "lastMs": 325.9791666666667
+    },
+    {
+      "file": "stone-playWin.wav",
+      "profile": "stone",
+      "event": "playWin",
+      "peak": 0.5012486577033997,
+      "rms": 0.10503768828700799,
+      "firstMs": 6.0625,
+      "lastMs": 775.9791666666666
+    },
+    {
+      "file": "stone-playLose.wav",
+      "profile": "stone",
+      "event": "playLose",
+      "peak": 0.38916707038879395,
+      "rms": 0.08305051883217528,
+      "firstMs": 6.083333333333333,
+      "lastMs": 795.9791666666666
+    }
+  ]
+}

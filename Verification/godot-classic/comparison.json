@@ -1,0 +1,62 @@
+[
+  {
+    "viewport": "1280x720",
+    "web_image": [
+      1280,
+      720
+    ],
+    "godot_image": [
+      1280,
+      720
+    ],
+    "changed_pixels": 436980,
+    "total_pixels": 921600,
+    "changed_percent": 47.4154,
+    "status": "chưa đạt"
+  },
+  {
+    "viewport": "1440x900",
+    "web_image": [
+      1440,
+      900
+    ],
+    "godot_image": [
+      1440,
+      900
+    ],
+    "changed_pixels": 632945,
+    "total_pixels": 1296000,
+    "changed_percent": 48.8383,
+    "status": "chưa đạt"
+  },
+  {
+    "viewport": "390x844",
+    "web_image": [
+      390,
+      844
+    ],
+    "godot_image": [
+      390,
+      844
+    ],
+    "changed_pixels": 229536,
+    "total_pixels": 329160,
+    "changed_percent": 69.7339,
+    "status": "chưa đạt"
+  },
+  {
+    "viewport": "844x390",
+    "web_image": [
+      844,
+      390
+    ],
+    "godot_image": [
+      844,
+      390
+    ],
+    "changed_pixels": 222066,
+    "total_pixels": 329160,
+    "changed_percent": 67.4645,
+    "status": "chưa đạt"
+  }
+]
