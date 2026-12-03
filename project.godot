@@ -12,16 +12,12 @@ config_version=5
 
 config/name="Cờ Tướng"
 run/main_scene="res://Scenes/Main.tscn"
-config/features=PackedStringArray("4.7", "C#", "Mobile")
-config/icon="res://icon.svg"
+config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
-window/handheld/orientation=6
 
 [dotnet]
 
@@ -29,5 +25,6 @@ project/assembly_name="ChineseChess"
 
 [rendering]
 
-textures/canvas_textures/default_texture_filter=0
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.0862745, 0.0823529, 0.0705882, 1)
