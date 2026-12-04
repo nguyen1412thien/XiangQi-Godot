@@ -193,12 +193,12 @@ public static class Rules
         return next;
     }
 
-    public static string ToNotation(string?[,] board, Move move)
+    public static string ToNotation(string?[,] board, Move move, bool redFileOrder = false)
     {
         string piece = board[move.From.Row, move.From.Column]!;
         char side = piece[0];
         char type = piece[1];
-        int Number(int column) => side == 'r' ? 9 - column : column + 1;
+        int Number(int column) => !redFileOrder && side == 'r' ? InitialPosition.Columns - column : column + 1;
 
         string suffix = Number(move.From.Column).ToString();
         if (type is 'R' or 'H' or 'C' or 'P')

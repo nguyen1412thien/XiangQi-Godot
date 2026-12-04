@@ -22,6 +22,9 @@ public sealed class LocalGame
     public string?[,] Snapshot(int? ply = null) =>
         (string?[,])positions[ply ?? history.Count].Clone();
 
+    public string DisplayNotationAt(int index) =>
+        Rules.ToNotation(positions[index], history[index].Move, redFileOrder: true);
+
     public bool TryMove(Move move)
     {
         var position = positions[^1];

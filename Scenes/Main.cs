@@ -318,7 +318,7 @@ public partial class Main : MarginContainer
         for (int i = 0; i < game.History.Count; i++)
         {
             var entry = game.History[i];
-            moves.AddItem($"{i / 2 + 1}. {SideName(entry.Side)}   {entry.Notation}{(entry.InCheck ? "+" : "")}");
+            moves.AddItem($"{i / 2 + 1}. {SideName(entry.Side)}   {game.DisplayNotationAt(i)}{(entry.InCheck ? "+" : "")}");
         }
         if (ply > 0)
         {
