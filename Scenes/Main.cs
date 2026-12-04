@@ -302,15 +302,17 @@ public partial class Main : MarginContainer
         var position = game.Snapshot(ply);
         bool live = replayPly is null;
         board.Present(position, viewSide, ply > 0 ? game.History[ply - 1].Move : null,
-            live && game.Winner is null, false, animated);
+            live && !game.GameOver, false, animated);
 
         string side = liveSide == 'r' ? "Đỏ (Người chơi 1)" : "Đen (Người chơi 2)";
         string check = Rules.InCheck(game.Snapshot(), liveSide) ? " — ĐANG BỊ CHIẾU!" : "";
-        status.Text = game.Winner is { } winner
-            ? $"Kết thúc — {SideName(winner)} thắng ({(game.Resigned ? "đối phương đầu hàng" : "chiếu bí")})"
+        status.Text = game.GameOver
+            ? game.IsDraw
+                ? $"Kết thúc — Hòa cờ ({EndReasonName(game.EndReason)})"
+                : $"Kết thúc — {SideName(game.Winner!.Value)} thắng ({EndReasonName(game.EndReason)})"
             : $"Lượt {side}{check}";
         opening.Text = "Khai cuộc: " + Rules.DetectOpening(game.History.Select(entry => entry.Notation).ToArray());
-        resign.Disabled = game.Winner is not null;
+        resign.Disabled = game.GameOver;
         count.Text = $"{game.History.Count} nước";
         replayStatus.Text = live ? "Live" : $"{ply}/{game.History.Count}";
         play.Disabled = game.History.Count == 0;
@@ -318,7 +320,7 @@ public partial class Main : MarginContainer
         for (int i = 0; i < game.History.Count; i++)
         {
             var entry = game.History[i];
-            moves.AddItem($"{i / 2 + 1}. {SideName(entry.Side)}   {game.DisplayNotationAt(i)}{(entry.InCheck ? "+" : "")}");
+            moves.AddItem($"{i / 2 + 1}. {SideName(entry.Side)}   {game.DisplayNotationAt(i)}");
         }
         if (ply > 0)
         {
@@ -334,10 +336,20 @@ public partial class Main : MarginContainer
 
     private void UpdateOverlay()
     {
-        overlay.Visible = game.Winner is not null && replayPly is null && !overlayDismissed;
+        overlay.Visible = game.GameOver && replayPly is null && !overlayDismissed;
         if (overlay.Visible)
-            resultText.Text = $"{SideName(game.Winner!.Value)} thắng!";
+            resultText.Text = game.IsDraw ? "HÒA CỜ!" : $"{SideName(game.Winner!.Value)} thắng!";
     }
 
     private static string SideName(char side) => side == 'r' ? "Đỏ" : "Đen";
+
+    private static string EndReasonName(string? reason) => reason switch
+    {
+        "checkmate" => "chiếu bí",
+        "stalemate" => "hết nước đi hợp lệ",
+        "perpetual-check-or-chase" => "chiếu/đuổi lặp liên tục",
+        "repetition-draw" => "lặp lại thế cờ",
+        "resign" => "đối phương đầu hàng",
+        _ => "kết thúc",
+    };
 }

@@ -22,7 +22,7 @@ public static class Rules
     private static readonly (int Row, int Column)[] HorseJumps =
         [(-2, -1), (-2, 1), (2, -1), (2, 1), (-1, -2), (1, -2), (-1, 2), (1, 2)];
     private const string PieceTypes = "KAEHRCP";
-    private const string NotationLetters = "GSTMXPB";
+    private const string NotationLetters = "KAEHRCP";
     private const string FenLetters = "KABNRCP";
 
     public static char Opponent(char side) => side == 'r' ? 'b' : 'r';
@@ -193,31 +193,140 @@ public static class Rules
         return next;
     }
 
-    public static string ToNotation(string?[,] board, Move move, bool redFileOrder = false)
+    public static string ToNotation(string?[,] board, Move move)
     {
         string piece = board[move.From.Row, move.From.Column]!;
         char side = piece[0];
         char type = piece[1];
-        int Number(int column) => !redFileOrder && side == 'r' ? InitialPosition.Columns - column : column + 1;
+        int Number(int column) => side == 'r' ? InitialPosition.Columns - column : column + 1;
 
         string suffix = Number(move.From.Column).ToString();
-        if (type is 'R' or 'H' or 'C' or 'P')
+        if (type != 'K')
         {
             int[] sameColumn = Enumerable.Range(0, InitialPosition.Rows)
                 .Where(row => board[row, move.From.Column] == piece).ToArray();
-            if (sameColumn.Length == 2)
-                suffix = move.From.Row == (side == 'r' ? sameColumn[0] : sameColumn[1]) ? "t" : "s";
+            if (sameColumn.Length > 1)
+            {
+                Array.Sort(sameColumn, (left, right) => side == 'r' ? left.CompareTo(right) : right.CompareTo(left));
+                int index = Array.IndexOf(sameColumn, move.From.Row);
+                suffix = index == 0 ? "+" : index == sameColumn.Length - 1 ? "-" : "=";
+                return $"{suffix}{NotationLetters[PieceTypes.IndexOf(type)]}{DirectionTarget(move, side, type, Number)}";
+            }
         }
 
         string prefix = NotationLetters[PieceTypes.IndexOf(type)] + suffix;
         int toColumn = Number(move.To.Column);
         if (move.From.Row == move.To.Row)
-            return $"{prefix}-{toColumn}";
+            return $"{prefix}={toColumn}";
 
         int delta = move.To.Row - move.From.Row;
-        char direction = (side == 'r' ? delta < 0 : delta > 0) ? '.' : '/';
+        char direction = (side == 'r' ? delta < 0 : delta > 0) ? '+' : '-';
         int target = type is 'R' or 'C' or 'K' or 'P' ? Math.Abs(delta) : toColumn;
         return $"{prefix}{direction}{target}";
+    }
+
+    private static string DirectionTarget(
+        Move move,
+        char side,
+        char type,
+        Func<int, int> number)
+    {
+        int toColumn = number(move.To.Column);
+        if (move.From.Row == move.To.Row)
+            return $"={toColumn}";
+
+        int delta = move.To.Row - move.From.Row;
+        char direction = (side == 'r' ? delta < 0 : delta > 0) ? '+' : '-';
+        int target = type is 'R' or 'C' or 'K' or 'P' ? Math.Abs(delta) : toColumn;
+        return $"{direction}{target}";
+    }
+
+    public static (char? Winner, string Reason)? RepetitionOutcome(
+        IReadOnlyList<string?[,]> positions,
+        IReadOnlyList<MoveRecord> history)
+    {
+        if (history.Count < 4 || positions.Count != history.Count + 1)
+            return null;
+
+        static string PositionKey(string?[,] board, char turn)
+        {
+            var key = new System.Text.StringBuilder().Append(turn).Append('|');
+            for (int row = 0; row < InitialPosition.Rows; row++)
+            for (int column = 0; column < InitialPosition.Columns; column++)
+                key.Append(board[row, column] ?? ".");
+            return key.ToString();
+        }
+
+        var positionKeys = new List<string> { PositionKey(positions[0], history[0].Side) };
+        var identities = new int?[InitialPosition.Rows, InitialPosition.Columns];
+        int nextIdentity = 0;
+        for (int row = 0; row < InitialPosition.Rows; row++)
+        for (int column = 0; column < InitialPosition.Columns; column++)
+            if (positions[0][row, column] is not null)
+                identities[row, column] = nextIdentity++;
+        var identityBoards = new List<int?[,]> { identities };
+
+        for (int index = 0; index < history.Count; index++)
+        {
+            var record = history[index];
+            positionKeys.Add(PositionKey(positions[index + 1], Opponent(record.Side)));
+            var nextIdentities = (int?[,])identities.Clone();
+            nextIdentities[record.Move.To.Row, record.Move.To.Column] =
+                nextIdentities[record.Move.From.Row, record.Move.From.Column];
+            nextIdentities[record.Move.From.Row, record.Move.From.Column] = null;
+            identities = nextIdentities;
+            identityBoards.Add(identities);
+        }
+
+        string currentKey = positionKeys[^1];
+        int[] occurrences = positionKeys
+            .Select((key, index) => (key, index))
+            .Where(item => item.key == currentKey)
+            .Select(item => item.index)
+            .ToArray();
+        if (occurrences.Length < 3)
+            return null;
+
+        int cycleStart = occurrences[^3];
+        int cycleEnd = occurrences[^1];
+        var offenders = new List<char>();
+        foreach (char side in "rb")
+        {
+            var sideMoves = new List<(bool InCheck, HashSet<int> Targets)>();
+            for (int index = cycleStart; index < cycleEnd; index++)
+            {
+                var record = history[index];
+                if (record.Side != side)
+                    continue;
+
+                var targets = new HashSet<int>();
+                foreach (var move in LegalMoves(positions[index + 1], side))
+                {
+                    if (positions[index + 1][move.To.Row, move.To.Column]?[0] != side &&
+                        identityBoards[index + 1][move.To.Row, move.To.Column] is { } target)
+                        targets.Add(target);
+                }
+                sideMoves.Add((record.InCheck, targets));
+            }
+
+            if (sideMoves.Count == 0)
+                continue;
+            if (sideMoves.All(move => move.InCheck))
+            {
+                offenders.Add(side);
+                continue;
+            }
+
+            var commonTargets = new HashSet<int>(sideMoves[0].Targets);
+            foreach (var move in sideMoves.Skip(1))
+                commonTargets.IntersectWith(move.Targets);
+            if (commonTargets.Count > 0)
+                offenders.Add(side);
+        }
+
+        if (offenders.Count == 1)
+            return (Opponent(offenders[0]), "perpetual-check-or-chase");
+        return (null, "repetition-draw");
     }
 
     public static string ToFen(string?[,] board, char turn)
@@ -255,19 +364,19 @@ public static class Rules
 
         string first = history[0];
         string second = history.Count > 1 ? history[1] : "";
-        if (first is "P2-5" or "P8-5")
+        if (first is "C2=5" or "C8=5")
         {
-            if (second is "M8.7" or "M2.3") return "Pháo đầu đối Bình phong mã";
+            if (second is "H8+7" or "H2+3") return "Pháo đầu đối Bình phong mã";
             if (second == first) return "Thuận pháo (đối công mạnh)";
-            if (second is "P2-5" or "P8-5") return "Nghịch pháo";
+            if (second is "C2=5" or "C8=5") return "Nghịch pháo";
             return "Pháo đầu";
         }
 
         return first switch
         {
-            "B3.1" or "B7.1" => "Tiên nhân chỉ lộ",
-            "T3.5" or "T7.5" => "Phi tượng cuộc",
-            "M2.3" or "M8.7" => "Khởi mã cuộc",
+            "P3+1" or "P7+1" => "Tiên nhân chỉ lộ",
+            "E3+5" or "E7+5" => "Phi tượng cuộc",
+            "H2+3" or "H8+7" => "Khởi mã cuộc",
             _ => "Khai cuộc tự do",
         };
     }

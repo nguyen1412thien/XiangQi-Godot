@@ -65,7 +65,7 @@ func run() -> void:
 
 	click(square(board, 6, 4))
 	click(square(board, 5, 4))
-	if not require(moves.item_count == 1 and "B5.1" in moves.get_item_text(0), "Click did not commit the red pawn move"):
+	if not require(moves.item_count == 1 and "P5+1" in moves.get_item_text(0), "Click did not commit the red pawn move"):
 		return
 
 	drag(square(board, 3, 4), square(board, 4, 5))
@@ -95,7 +95,7 @@ func run() -> void:
 	await process_frame
 	tap(square(board, 6, 0))
 	tap(square(board, 5, 0))
-	if not require(moves.item_count == 1 and "B9.1" in moves.get_item_text(0), "Touch did not commit exactly one move after resize"):
+	if not require(moves.item_count == 1 and "P9+1" in moves.get_item_text(0), "Touch did not commit exactly one move after resize"):
 		return
 
 	print("Local smoke: click, invalid drag, legal drag, replay lock, resignation, reset, resize and touch passed")

@@ -9,11 +9,11 @@ Mốc nguồn là `XiangQi-Web@9b746482f6c01b5ad093c34998eb1955a044250a`, trùng
 Chạy `bash XiangQi-Godot/Verification/run-reference.sh` từ thư mục cha. Script dùng Chrome cài trên máy qua Playwright Core, giải nén commit Web vào thư mục tạm, tạo vùng lưu riêng và khởi động lớp server gốc trên loopback. Có thể ghi đè đường dẫn Chrome bằng `CHROME_PATH`. Script cần Node, npm, Python 3, Git và cổng loopback 18766 trống.
 
 - `web-baseline/` có 21 ảnh startup và modal. Bốn viewport chính có modal Cài đặt và Ván đã lưu. Có thêm cặp kiểm tra 720/721, 900/901, 1024/1025 và cao 500/501 khi mô phỏng cảm ứng.
-- `web-matrix/` có 120 ảnh ở 1280×720. Hai hướng bàn dùng cùng thế sau `P2-5` và nước Mã Đen, phục hồi từ fixture HTTP `/api/state`.
+- `web-matrix/` có 120 ảnh ở 1280×720. Hai hướng bàn dùng cùng thế sau nước Pháo đầu `P2-5` trong baseline Web đã ghim và nước Mã Đen, phục hồi từ fixture HTTP `/api/state`.
 - `web-interactions/` có 32 ảnh từ bốn viewport chính, bao gồm 4 ảnh ở đầu ván Local, gồm chọn, đi, replay về đầu, đầu hàng, lỗi vào phòng và phòng đang chờ. Chuột hoặc cảm ứng mô phỏng được dùng trên bàn. Một số nút mở panel và đổi chế độ được kích hoạt qua DOM. HTTP PvP chạy với server cô lập. SSE bị ngắt trong fixture để tránh treo thu mẫu.
 - `web-timeline/` có 26 ảnh Classic và Forest. Script tạm dừng animation slide để lấy mẫu tại 0%, 22%, 50%, 82% và 99,9%, rồi gọi finish để ghi impact. Có ảnh ăn quân giữa đường và impact, hover, kéo và thả hợp lệ hoặc sai. Đo đạc kèm keyframe và hình chữ nhật quân. Hiệu ứng môi trường và animation CSS vẫn chạy theo đồng hồ renderer.
 - `web-audio/` có 16 WAV float 32-bit, mono, 48 kHz. Chrome chạy các hàm gốc trong OfflineAudioContext với seed 1009 cho từng mẫu. JSON chứa peak, RMS trên cửa sổ 1 giây và mốc đầu/cuối khi biên độ vượt 0,0001. Chưa ghi từ thiết bị đầu ra. Trong các theme hiện hành, app chọn profile wood và Forest gọi thêm tiếng chạm đá riêng. Profile stone được lấy mẫu trực tiếp để đối chiếu hàm.
-- `rules-fixtures.json` có 58 thế và 3.947 kết quả nước đi hợp lệ cho cả hai phe, gồm FEN hiện tại, FEN sau nước, ký pháp và trạng thái chiếu. Có fixture riêng cho lộ mặt, quân ghim, ngòi Pháo, chân Mã, mắt Tượng, Tốt qua sông và chiếu bí.
+- `rules-fixtures.json` có 58 thế và 3.947 kết quả nước đi hợp lệ cho cả hai phe, gồm FEN hiện tại, FEN sau nước, ký pháp WXF và trạng thái chiếu. Fixture được sinh từ engine Web hiện tại; ảnh baseline vẫn dùng commit Web đã ghim. Có fixture riêng cho lộ mặt, quân ghim, ngòi Pháo, chân Mã, mắt Tượng, Tốt qua sông và chiếu bí.
 
 Ảnh dùng Chrome 157.0.8103.38 trên macOS, DPR 1, vùng `vi-VN`, múi giờ Asia/Ho_Chi_Minh, thời gian Date cố định và seed Math.random 1009. Các tệp measurements ghi viewport thực tế, con trỏ coarse, kết quả tải font, CSS và DOM box. Google Fonts vẫn do trình duyệt tải. Chưa khóa phiên bản file font, baseline ký tự, giấy phép hay kết quả thiếu font.
 
@@ -30,7 +30,7 @@ Ví dụ startup Classic, bounding box của chính SVG bàn theo CSS pixel:
 
 | Kiểm tra | Kết quả |
 | --- | --- |
-| Logic | 61 test C# qua. Khớp tập nước đi theo thứ tự, ký pháp, FEN, trạng thái chiếu và khai cuộc trên 58 fixture. Đã kiểm thứ tự commit, snapshot và đầu hàng Local. |
+| Logic | 64 test C# qua. Khớp tập nước đi theo thứ tự, ký pháp WXF, FEN, trạng thái chiếu và khai cuộc trên 58 fixture. Đã kiểm thứ tự commit, snapshot, đầu hàng Local và lặp chiếu/đuổi/hòa. |
 | Build | Build qua với .NET SDK 10.0.401 và Godot 4.7.2 Mono, 0 lỗi và 0 cảnh báo. |
 | Import và headless | Editor import và khởi động scene chính đều qua. |
 | Ảnh và animation | Ảnh ghép và diff Classic Local đã ghi tại cả bốn viewport. Xem số đo bên dưới. Chưa có timeline chiếu/chiếu bí từ thao tác, frame chuyển theme hoặc ma trận cắt 14 quân qua mọi viewport. |

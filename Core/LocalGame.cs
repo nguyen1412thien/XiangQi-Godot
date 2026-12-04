@@ -18,17 +18,20 @@ public sealed class LocalGame
     public char Turn => history.Count % 2 == 0 ? 'r' : 'b';
     public char? Winner { get; private set; }
     public bool Resigned { get; private set; }
+    public bool GameOver { get; private set; }
+    public bool IsDraw { get; private set; }
+    public string? EndReason { get; private set; }
 
     public string?[,] Snapshot(int? ply = null) =>
         (string?[,])positions[ply ?? history.Count].Clone();
 
     public string DisplayNotationAt(int index) =>
-        Rules.ToNotation(positions[index], history[index].Move, redFileOrder: true);
+        history[index].Notation;
 
     public bool TryMove(Move move)
     {
         var position = positions[^1];
-        if (Winner is not null || !move.From.InBounds ||
+        if (GameOver || !move.From.InBounds ||
             position[move.From.Row, move.From.Column]?[0] != Turn ||
             !Rules.LegalMovesAt(position, move.From).Contains(move))
             return false;
@@ -42,15 +45,28 @@ public sealed class LocalGame
         history.Add(record);
 
         if (!Rules.LegalMoves(nextPosition, nextSide).Any())
+        {
             Winner = side;
+            GameOver = true;
+            EndReason = record.InCheck ? "checkmate" : "stalemate";
+        }
+        else if (Rules.RepetitionOutcome(positions, history) is { } repetition)
+        {
+            Winner = repetition.Winner;
+            IsDraw = repetition.Winner is null;
+            GameOver = true;
+            EndReason = repetition.Reason;
+        }
         return true;
     }
 
     public void Resign()
     {
-        if (Winner is not null)
+        if (GameOver)
             return;
         Winner = Rules.Opponent(Turn);
         Resigned = true;
+        GameOver = true;
+        EndReason = "resign";
     }
 }
