@@ -144,9 +144,9 @@ public partial class ClassicBoard : Control
         for (int column = 0; column < InitialPosition.Columns; column++)
         {
             float x = origin.X + scale * (30 + column * 60);
-            CenterText(new Vector2(x, origin.Y - 6), (flipped ? 9 - column : column + 1).ToString(),
+            CenterText(new Vector2(x, origin.Y - 6), (column + 1).ToString(),
                 ThemeDB.FallbackFont, 12, CoordinateInk);
-            CenterText(new Vector2(x, origin.Y + Canvas.Y * scale + 17), (flipped ? column + 1 : 9 - column).ToString(),
+            CenterText(new Vector2(x, origin.Y + Canvas.Y * scale + 17), (InitialPosition.Columns - column).ToString(),
                 ThemeDB.FallbackFont, 12, CoordinateInk);
         }
     }
